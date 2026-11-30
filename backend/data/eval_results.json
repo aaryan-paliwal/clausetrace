@@ -1,0 +1,786 @@
+{
+  "summary": {
+    "total_documents": 5,
+    "seeded_contradictions_known": 10,
+    "total_evaluation_cases": 30,
+    "courtroom_3agent": {
+      "detected_true_positives": 10,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "true_negatives": 20,
+      "recall": 1.0,
+      "precision": 1.0,
+      "f1_score": 1.0,
+      "overall_accuracy": 1.0
+    },
+    "single_agent_baseline": {
+      "detected_true_positives": 0,
+      "false_positives": 0,
+      "false_negatives": 10,
+      "true_negatives": 20,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1_score": 0.0,
+      "overall_accuracy": 0.6667
+    },
+    "citation_grounding": {
+      "total_conclusions": 30,
+      "supported_conclusions": 30,
+      "citation_faithfulness": 1.0
+    },
+    "autonomous_graph_sweep": {
+      "conflicts_found_in_graph": 5,
+      "conflicts_list": [
+        {
+          "id": "conf_91db4dfdfe",
+          "type": "DIRECT_MODALITY_CLASH",
+          "collision_axis": "outside_employment_moonlighting",
+          "severity": "HIGH",
+          "clause_a": "ws_policy_eval::02_univ_student_conduct::sec_002",
+          "clause_b": "ws_policy_eval::03_employee_leave_policy::sec_006",
+          "explanation": "Section 6.0 permits outside consulting with prior written approval, whereas Section 7.0 exclusivity covenant strictly prohibits all secondary employment under any circumstances."
+        },
+        {
+          "id": "conf_6df688baca",
+          "type": "TEMPORAL_NUMERIC_MISMATCH",
+          "collision_axis": "parental_leave_notice_window",
+          "severity": "MEDIUM",
+          "clause_a": "ws_policy_eval::05_tuition_refund_policy::sec_004",
+          "clause_b": "ws_policy_eval::03_employee_leave_policy::sec_009",
+          "explanation": "Section 4.0 mandates 30 calendar days advance notice for parental leave, while Section 9.0 imposes a 60 calendar days advance notice cutoff."
+        },
+        {
+          "id": "conf_37c0246941",
+          "type": "TEMPORAL_NUMERIC_MISMATCH",
+          "collision_axis": "academic_policy_variance",
+          "severity": "HIGH",
+          "clause_a": "ws_policy_eval::03_employee_leave_policy::sec_004",
+          "clause_b": "ws_policy_eval::01_univ_academic_handbook::sec_004",
+          "explanation": "Numerical conflict across institutional policy documents regarding deadlines or thresholds."
+        },
+        {
+          "id": "conf_fb912ec815",
+          "type": "TEMPORAL_NUMERIC_MISMATCH",
+          "collision_axis": "sick_leave_rollover_cap",
+          "severity": "HIGH",
+          "clause_a": "ws_policy_eval::03_employee_leave_policy::sec_004",
+          "clause_b": "ws_policy_eval::03_employee_leave_policy::sec_008",
+          "explanation": "Section 3.0 caps annual unused sick leave rollover at 5 days with forfeiture of excess, whereas Section 8.0 allows automatic rollover of up to 12 days."
+        },
+        {
+          "id": "conf_f28f089b4f",
+          "type": "DIRECT_MODALITY_CLASH",
+          "collision_axis": "customer_data_retention_purge",
+          "severity": "HIGH",
+          "clause_a": "ws_policy_eval::04_saas_terms_of_service::sec_005",
+          "clause_b": "ws_policy_eval::04_saas_terms_of_service::sec_011",
+          "explanation": "Section 5.0 obligates provider to purge all customer data within 30 days post-termination, whereas Section 11.0 mandates data retention for 180 days."
+        }
+      ]
+    }
+  },
+  "results_30": [
+    {
+      "id": "EVAL-01",
+      "type": "CONTRADICTION",
+      "query": "What is the maximum normal credit load permissible for an undergraduate student during a regular semester before needing an overload petition?",
+      "expected_state": "CONTRADICTION",
+      "courtroom_pred": "CONTRADICTION",
+      "single_agent_pred": "NOT_COVERED",
+      "courtroom_match": true,
+      "single_agent_match": false,
+      "ruling": "Direct inter-clause contradiction detected across authoritative documents.",
+      "cited_span": {
+        "doc_title": "01 Univ Academic Handbook",
+        "section": "2.0",
+        "char_bounds": "[359:509]",
+        "quote": "## 2.0 Normal Credit Load and Overload Petitions\nThe maximum normal credit load permissible for any undergraduate student during an Autumn or Spring t"
+      },
+      "supports_conclusion": true,
+      "audit_note": "Cited \u00a72.0 verbatim quote confirms governing rule: '## 2.0 Normal Credit Load and Overload Petitions\nThe maximum...'"
+    },
+    {
+      "id": "EVAL-02",
+      "type": "CONTRADICTION",
+      "query": "What is the absolute deadline to submit a formal academic grade appeal after final semester grades are posted?",
+      "expected_state": "CONTRADICTION",
+      "courtroom_pred": "CONTRADICTION",
+      "single_agent_pred": "ANSWERABLE",
+      "courtroom_match": true,
+      "single_agent_match": false,
+      "ruling": "Direct inter-clause contradiction detected across authoritative documents.",
+      "cited_span": {
+        "doc_title": "02 Univ Student Conduct",
+        "section": "6.0",
+        "char_bounds": "[1459:1609]",
+        "quote": "## 6.0 Formal Academic Grade Appeal Protocol\nTo ensure complete fairness, adequate evidence gathering, and comprehensive departmental review, the abso"
+      },
+      "supports_conclusion": true,
+      "audit_note": "Cited \u00a76.0 verbatim quote confirms governing rule: '## 6.0 Formal Academic Grade Appeal Protocol\nTo ensure compl...'"
+    },
+    {
+      "id": "EVAL-03",
+      "type": "CONTRADICTION",
+      "query": "What is the mandatory minimum classroom attendance requirement for matriculated students to maintain student standing?",
+      "expected_state": "CONTRADICTION",
+      "courtroom_pred": "CONTRADICTION",
+      "single_agent_pred": "ANSWERABLE",
+      "courtroom_match": true,
+      "single_agent_match": false,
+      "ruling": "Direct inter-clause contradiction detected across authoritative documents.",
+      "cited_span": {
+        "doc_title": "01 Univ Academic Handbook",
+        "section": "4.0",
+        "char_bounds": "[960:1110]",
+        "quote": "## 4.0 Mandatory Classroom Attendance Requirement\nUndergraduate and graduate students must maintain a minimum physical classroom attendance rate of 75"
+      },
+      "supports_conclusion": true,
+      "audit_note": "Cited \u00a74.0 verbatim quote confirms governing rule: '## 4.0 Mandatory Classroom Attendance Requirement\nUndergradu...'"
+    },
+    {
+      "id": "EVAL-04",
+      "type": "CONTRADICTION",
+      "query": "How many days of accrued unused sick leave can an employee roll over annually into the subsequent calendar year?",
+      "expected_state": "CONTRADICTION",
+      "courtroom_pred": "CONTRADICTION",
+      "single_agent_pred": "ANSWERABLE",
+      "courtroom_match": true,
+      "single_agent_match": false,
+      "ruling": "Direct inter-clause contradiction detected across authoritative documents.",
+      "cited_span": {
+        "doc_title": "03 Employee Leave Policy",
+        "section": "3.0",
+        "char_bounds": "[510:660]",
+        "quote": "## 3.0 Sick Leave Accrual and Rollover Ceiling\nFull-time employees accrue 10 paid sick leave days per year. At the end of each calendar year, employee"
+      },
+      "supports_conclusion": true,
+      "audit_note": "Cited \u00a73.0 verbatim quote confirms governing rule: '## 3.0 Sick Leave Accrual and Rollover Ceiling\nFull-time emp...'"
+    },
+    {
+      "id": "EVAL-05",
+      "type": "CONTRADICTION",
+      "query": "What is the advance written notice window required for an employee to submit a parental leave application?",
+      "expected_state": "CONTRADICTION",
+      "courtroom_pred": "CONTRADICTION",
+      "single_agent_pred": "ANSWERABLE",
+      "courtroom_match": true,
+      "single_agent_match": false,
+      "ruling": "Direct inter-clause contradiction detected across authoritative documents.",
+      "cited_span": {
+        "doc_title": "03 Employee Leave Policy",
+        "section": "9.0",
+        "char_bounds": "[2432:2582]",
+        "quote": "## 9.0 Non-Birthing Parental Leave Application Window\nFor non-birthing parental leave, a written application detailing the proposed schedule must be f"
+      },
+      "supports_conclusion": true,
+      "audit_note": "Cited \u00a79.0 verbatim quote confirms governing rule: '## 9.0 Non-Birthing Parental Leave Application Window\nFor no...'"
+    },
+    {
+      "id": "EVAL-06",
+      "type": "CONTRADICTION",
+      "query": "What is the guaranteed SLA uptime commitment and what availability threshold triggers service credit remedies for downtime?",
+      "expected_state": "CONTRADICTION",
+      "courtroom_pred": "CONTRADICTION",
+      "single_agent_pred": "ANSWERABLE",
+      "courtroom_match": true,
+      "single_agent_match": false,
+      "ruling": "Direct inter-clause contradiction detected across authoritative documents.",
+      "cited_span": {
+        "doc_title": "04 Saas Terms Of Service",
+        "section": "9.0",
+        "char_bounds": "[1963:2113]",
+        "quote": "## 9.0 SLA Service Credits and Sole Remediations\nSLA penalties and financial service credits are triggered exclusively if monthly service availability"
+      },
+      "supports_conclusion": true,
+      "audit_note": "Cited \u00a79.0 verbatim quote confirms governing rule: '## 9.0 SLA Service Credits and Sole Remediations\nSLA penalti...'"
+    },
+    {
+      "id": "EVAL-07",
+      "type": "CONTRADICTION",
+      "query": "How many days following contract termination will Customer data be retained or purged from provider servers?",
+      "expected_state": "CONTRADICTION",
+      "courtroom_pred": "CONTRADICTION",
+      "single_agent_pred": "ANSWERABLE",
+      "courtroom_match": true,
+      "single_agent_match": false,
+      "ruling": "Direct inter-clause contradiction detected across authoritative documents.",
+      "cited_span": {
+        "doc_title": "04 Saas Terms Of Service",
+        "section": "5.0",
+        "char_bounds": "[972:1122]",
+        "quote": "## 5.0 Data Retention and Post-Termination Purge\nUpon termination or expiration of this Agreement, CloudSphere shall permanently and irreversibly purg"
+      },
+      "supports_conclusion": true,
+      "audit_note": "Cited \u00a75.0 verbatim quote confirms governing rule: '## 5.0 Data Retention and Post-Termination Purge\nUpon termin...'"
+    },
+    {
+      "id": "EVAL-08",
+      "type": "CONTRADICTION",
+      "query": "Can the SaaS provider terminate the subscription agreement immediately without prior notice or is 30 days written notice required?",
+      "expected_state": "CONTRADICTION",
+      "courtroom_pred": "CONTRADICTION",
+      "single_agent_pred": "ANSWERABLE",
+      "courtroom_match": true,
+      "single_agent_match": false,
+      "ruling": "Direct inter-clause contradiction detected across authoritative documents.",
+      "cited_span": {
+        "doc_title": "04 Saas Terms Of Service",
+        "section": "8.0",
+        "char_bounds": "[1758:1908]",
+        "quote": "## 8.0 Termination for Convenience Notice Window\nEither party may terminate this Agreement for convenience at any time without cause by providing at l"
+      },
+      "supports_conclusion": true,
+      "audit_note": "Cited \u00a78.0 verbatim quote confirms governing rule: '## 8.0 Termination for Convenience Notice Window\nEither part...'"
+    },
+    {
+      "id": "EVAL-09",
+      "type": "CONTRADICTION",
+      "query": "What percentage of tuition is refunded if a student officially withdraws from the university during Week 4 of instruction?",
+      "expected_state": "CONTRADICTION",
+      "courtroom_pred": "CONTRADICTION",
+      "single_agent_pred": "ANSWERABLE",
+      "courtroom_match": true,
+      "single_agent_match": false,
+      "ruling": "Direct inter-clause contradiction detected across authoritative documents.",
+      "cited_span": {
+        "doc_title": "05 Tuition Refund Policy",
+        "section": "2.0",
+        "char_bounds": "[339:489]",
+        "quote": "## 2.0 Official Institutional Term Withdrawal Refund Schedule\nAny student who officially withdraws from a course or from the university during the fou"
+      },
+      "supports_conclusion": true,
+      "audit_note": "Cited \u00a72.0 verbatim quote confirms governing rule: '## 2.0 Official Institutional Term Withdrawal Refund Schedul...'"
+    },
+    {
+      "id": "EVAL-10",
+      "type": "CONTRADICTION",
+      "query": "Is an employee permitted to engage in outside consulting or secondary employment with prior written approval from their department head?",
+      "expected_state": "CONTRADICTION",
+      "courtroom_pred": "CONTRADICTION",
+      "single_agent_pred": "ANSWERABLE",
+      "courtroom_match": true,
+      "single_agent_match": false,
+      "ruling": "Direct inter-clause contradiction detected across authoritative documents.",
+      "cited_span": {
+        "doc_title": "03 Employee Leave Policy",
+        "section": "6.0",
+        "char_bounds": "[1421:1571]",
+        "quote": "## 6.0 Outside Business Activities and Secondary Consulting\nEmployees may engage in outside consulting, freelance projects, or secondary business empl"
+      },
+      "supports_conclusion": true,
+      "audit_note": "Cited \u00a76.0 verbatim quote confirms governing rule: '## 6.0 Outside Business Activities and Secondary Consulting\n...'"
+    },
+    {
+      "id": "EVAL-11",
+      "type": "ANSWERABLE",
+      "query": "How many total semester credit hours are required to earn an undergraduate baccalaureate degree?",
+      "expected_state": "ANSWERABLE",
+      "courtroom_pred": "ANSWERABLE",
+      "single_agent_pred": "ANSWERABLE",
+      "courtroom_match": true,
+      "single_agent_match": true,
+      "ruling": "Clear deontic obligation or permission established by verified policy citations.",
+      "cited_span": {
+        "doc_title": "01 Univ Academic Handbook",
+        "section": "1.0",
+        "char_bounds": "[44:194]",
+        "quote": "## 1.0 Baccalaureate Degree Requirements\nUndergraduate students must complete a minimum of 120 semester credit hours to earn a baccalaureate degree. A"
+      },
+      "supports_conclusion": true,
+      "audit_note": "Source span at [44:194] in 01 Univ Academic Handbook directly validates factual ruling."
+    },
+    {
+      "id": "EVAL-12",
+      "type": "ANSWERABLE",
+      "query": "How many upper-division credit hours at the 3000-level or above must a baccalaureate candidate complete?",
+      "expected_state": "ANSWERABLE",
+      "courtroom_pred": "ANSWERABLE",
+      "single_agent_pred": "ANSWERABLE",
+      "courtroom_match": true,
+      "single_agent_match": true,
+      "ruling": "Clear deontic obligation or permission established by verified policy citations.",
+      "cited_span": {
+        "doc_title": "01 Univ Academic Handbook",
+        "section": "1.0",
+        "char_bounds": "[44:194]",
+        "quote": "## 1.0 Baccalaureate Degree Requirements\nUndergraduate students must complete a minimum of 120 semester credit hours to earn a baccalaureate degree. A"
+      },
+      "supports_conclusion": true,
+      "audit_note": "Source span at [44:194] in 01 Univ Academic Handbook directly validates factual ruling."
+    },
+    {
+      "id": "EVAL-13",
+      "type": "ANSWERABLE",
+      "query": "What is the maximum course load permitted for an undergraduate student while on academic probation?",
+      "expected_state": "ANSWERABLE",
+      "courtroom_pred": "ANSWERABLE",
+      "single_agent_pred": "ANSWERABLE",
+      "courtroom_match": true,
+      "single_agent_match": true,
+      "ruling": "Clear deontic obligation or permission established by verified policy citations.",
+      "cited_span": {
+        "doc_title": "01 Univ Academic Handbook",
+        "section": "3.0",
+        "char_bounds": "[686:836]",
+        "quote": "## 3.0 Academic Standing and Probationary Limits\nAny undergraduate student whose cumulative GPA falls below 2.000 shall be placed on academic probatio"
+      },
+      "supports_conclusion": true,
+      "audit_note": "Source span at [686:836] in 01 Univ Academic Handbook directly validates factual ruling."
+    },
+    {
+      "id": "EVAL-14",
+      "type": "ANSWERABLE",
+      "query": "Within how many calendar days must incomplete coursework be submitted before converting to an F?",
+      "expected_state": "ANSWERABLE",
+      "courtroom_pred": "ANSWERABLE",
+      "single_agent_pred": "ANSWERABLE",
+      "courtroom_match": true,
+      "single_agent_match": true,
+      "ruling": "Clear deontic obligation or permission established by verified policy citations.",
+      "cited_span": {
+        "doc_title": "01 Univ Academic Handbook",
+        "section": "5.0",
+        "char_bounds": "[1611:1761]",
+        "quote": "## 5.0 Grading Scheme and Incomplete Coursework\nA temporary grade of Incomplete (I) may be assigned when extenuating circumstances prevent course comp"
+      },
+      "supports_conclusion": true,
+      "audit_note": "Source span at [1611:1761] in 01 Univ Academic Handbook directly validates factual ruling."
+    },
+    {
+      "id": "EVAL-15",
+      "type": "ANSWERABLE",
+      "query": "What evidentiary standard is used during student disciplinary hearings by the Student Conduct Board?",
+      "expected_state": "ANSWERABLE",
+      "courtroom_pred": "ANSWERABLE",
+      "single_agent_pred": "ANSWERABLE",
+      "courtroom_match": true,
+      "single_agent_match": true,
+      "ruling": "Clear deontic obligation or permission established by verified policy citations.",
+      "cited_span": {
+        "doc_title": "02 Univ Student Conduct",
+        "section": "2.0",
+        "char_bounds": "[261:411]",
+        "quote": "## 2.0 Disciplinary Hearing Standard of Evidence\nIn all disciplinary hearings convened by the University Student Conduct Board, charges shall be adjud"
+      },
+      "supports_conclusion": true,
+      "audit_note": "Source span at [261:411] in 02 Univ Student Conduct directly validates factual ruling."
+    },
+    {
+      "id": "EVAL-16",
+      "type": "ANSWERABLE",
+      "query": "Within how many business days must a student file an appeal of a disciplinary conduct board decision?",
+      "expected_state": "ANSWERABLE",
+      "courtroom_pred": "ANSWERABLE",
+      "single_agent_pred": "ANSWERABLE",
+      "courtroom_match": true,
+      "single_agent_match": true,
+      "ruling": "Clear deontic obligation or permission established by verified policy citations.",
+      "cited_span": {
+        "doc_title": "02 Univ Student Conduct",
+        "section": "5.0",
+        "char_bounds": "[1270:1420]",
+        "quote": "## 5.0 Disciplinary Decision Appeals Protocol\nAny student sanctioned by the Conduct Board may file an appeal to the Dean of Students within 10 busines"
+      },
+      "supports_conclusion": true,
+      "audit_note": "Source span at [1270:1420] in 02 Univ Student Conduct directly validates factual ruling."
+    },
+    {
+      "id": "EVAL-17",
+      "type": "ANSWERABLE",
+      "query": "How many days of paid time off (PTO) do full-time permanent employees accrue per calendar year?",
+      "expected_state": "ANSWERABLE",
+      "courtroom_pred": "ANSWERABLE",
+      "single_agent_pred": "ANSWERABLE",
+      "courtroom_match": true,
+      "single_agent_match": true,
+      "ruling": "Clear deontic obligation or permission established by verified policy citations.",
+      "cited_span": {
+        "doc_title": "03 Employee Leave Policy",
+        "section": "1.0",
+        "char_bounds": "[55:205]",
+        "quote": "## 1.0 Paid Time Off (PTO) Allowances\nFull-time permanent employees accrue 15 days of Paid Time Off (PTO) per calendar year, accrued at a rate of 1.25"
+      },
+      "supports_conclusion": true,
+      "audit_note": "Source span at [55:205] in 03 Employee Leave Policy directly validates factual ruling."
+    },
+    {
+      "id": "EVAL-18",
+      "type": "ANSWERABLE",
+      "query": "How many consecutive business days of paid bereavement leave are employees entitled to upon death of immediate family?",
+      "expected_state": "ANSWERABLE",
+      "courtroom_pred": "ANSWERABLE",
+      "single_agent_pred": "ANSWERABLE",
+      "courtroom_match": true,
+      "single_agent_match": true,
+      "ruling": "Clear deontic obligation or permission established by verified policy citations.",
+      "cited_span": {
+        "doc_title": "03 Employee Leave Policy",
+        "section": "2.0",
+        "char_bounds": "[260:409]",
+        "quote": "## 2.0 Bereavement and Civic Duty Leave\nEmployees are entitled to up to 5 consecutive business days of fully paid bereavement leave upon the death of"
+      },
+      "supports_conclusion": true,
+      "audit_note": "Source span at [260:409] in 03 Employee Leave Policy directly validates factual ruling."
+    },
+    {
+      "id": "EVAL-19",
+      "type": "ANSWERABLE",
+      "query": "What is the per-semester tuition assessed for a full-time resident undergraduate student taking 12 to 18 credits?",
+      "expected_state": "ANSWERABLE",
+      "courtroom_pred": "ANSWERABLE",
+      "single_agent_pred": "ANSWERABLE",
+      "courtroom_match": true,
+      "single_agent_match": true,
+      "ruling": "Clear deontic obligation or permission established by verified policy citations.",
+      "cited_span": {
+        "doc_title": "05 Tuition Refund Policy",
+        "section": "1.0",
+        "char_bounds": "[76:226]",
+        "quote": "## 1.0 Tuition Assessment and Payment Due Dates\nTuition for resident undergraduate students is assessed at $6,450.00 per semester for full-time enroll"
+      },
+      "supports_conclusion": true,
+      "audit_note": "Source span at [76:226] in 05 Tuition Refund Policy directly validates factual ruling."
+    },
+    {
+      "id": "EVAL-20",
+      "type": "ANSWERABLE",
+      "query": "What is the mandatory University Technology Fee charged per semester?",
+      "expected_state": "ANSWERABLE",
+      "courtroom_pred": "ANSWERABLE",
+      "single_agent_pred": "ANSWERABLE",
+      "courtroom_match": true,
+      "single_agent_match": true,
+      "ruling": "Clear deontic obligation or permission established by verified policy citations.",
+      "cited_span": {
+        "doc_title": "05 Tuition Refund Policy",
+        "section": "3.0",
+        "char_bounds": "[612:762]",
+        "quote": "## 3.0 Mandatory Fees and Lab Surcharges\nThe University Technology Fee of $285.00 per term and laboratory course fees (such as the $175.00 Biology lab"
+      },
+      "supports_conclusion": true,
+      "audit_note": "Source span at [612:762] in 05 Tuition Refund Policy directly validates factual ruling."
+    },
+    {
+      "id": "EVAL-21",
+      "type": "ANSWERABLE",
+      "query": "What late charge and monthly interest rate is assessed when tuition is not paid by the deadline?",
+      "expected_state": "ANSWERABLE",
+      "courtroom_pred": "ANSWERABLE",
+      "single_agent_pred": "ANSWERABLE",
+      "courtroom_match": true,
+      "single_agent_match": true,
+      "ruling": "Clear deontic obligation or permission established by verified policy citations.",
+      "cited_span": {
+        "doc_title": "05 Tuition Refund Policy",
+        "section": "5.0",
+        "char_bounds": "[1134:1284]",
+        "quote": "## 5.0 Late Payment Charges and Finance Penalties\nAccounts with outstanding tuition balances after the payment deadline shall be assessed an immediate"
+      },
+      "supports_conclusion": true,
+      "audit_note": "Source span at [1134:1284] in 05 Tuition Refund Policy directly validates factual ruling."
+    },
+    {
+      "id": "EVAL-22",
+      "type": "ANSWERABLE",
+      "query": "During what Sunday hours do routine planned maintenance windows occur for the cloud platform?",
+      "expected_state": "ANSWERABLE",
+      "courtroom_pred": "ANSWERABLE",
+      "single_agent_pred": "ANSWERABLE",
+      "courtroom_match": true,
+      "single_agent_match": true,
+      "ruling": "Clear deontic obligation or permission established by verified policy citations.",
+      "cited_span": {
+        "doc_title": "04 Saas Terms Of Service",
+        "section": "4.0",
+        "char_bounds": "[759:909]",
+        "quote": "## 4.0 Planned Maintenance Windows\nRoutine maintenance windows shall occur during non-peak hours between 01:00 UTC and 05:00 UTC on Sundays, during wh"
+      },
+      "supports_conclusion": true,
+      "audit_note": "Source span at [759:909] in 04 Saas Terms Of Service directly validates factual ruling."
+    },
+    {
+      "id": "EVAL-23",
+      "type": "EXCEPTION",
+      "query": "What reduced attendance percentage applies to a student with an approved medical exemption?",
+      "expected_state": "ANSWERABLE",
+      "courtroom_pred": "ANSWERABLE",
+      "single_agent_pred": "ANSWERABLE",
+      "courtroom_match": true,
+      "single_agent_match": true,
+      "ruling": "Clear deontic obligation or permission established by verified policy citations.",
+      "cited_span": {
+        "doc_title": "01 Univ Academic Handbook",
+        "section": "4.1",
+        "char_bounds": "[1283:1433]",
+        "quote": "## 4.1 Approved Medical Exemption Provision\nStudents who experience documented severe illness or medical hospitalization verified by Student Health Se"
+      },
+      "supports_conclusion": true,
+      "audit_note": "Source span at [1283:1433] in 01 Univ Academic Handbook directly validates factual ruling."
+    },
+    {
+      "id": "EVAL-24",
+      "type": "EXCEPTION",
+      "query": "Within how many business days must a student submit medical documentation to receive an attendance reduction?",
+      "expected_state": "ANSWERABLE",
+      "courtroom_pred": "ANSWERABLE",
+      "single_agent_pred": "ANSWERABLE",
+      "courtroom_match": true,
+      "single_agent_match": true,
+      "ruling": "Clear deontic obligation or permission established by verified policy citations.",
+      "cited_span": {
+        "doc_title": "01 Univ Academic Handbook",
+        "section": "4.1",
+        "char_bounds": "[1283:1433]",
+        "quote": "## 4.1 Approved Medical Exemption Provision\nStudents who experience documented severe illness or medical hospitalization verified by Student Health Se"
+      },
+      "supports_conclusion": true,
+      "audit_note": "Source span at [1283:1433] in 01 Univ Academic Handbook directly validates factual ruling."
+    },
+    {
+      "id": "EVAL-25",
+      "type": "EXCEPTION",
+      "query": "Within how many calendar days must medical certification be submitted to HR for medical leave exceeding 3 working days?",
+      "expected_state": "ANSWERABLE",
+      "courtroom_pred": "ANSWERABLE",
+      "single_agent_pred": "ANSWERABLE",
+      "courtroom_match": true,
+      "single_agent_match": true,
+      "ruling": "Clear deontic obligation or permission established by verified policy citations.",
+      "cited_span": {
+        "doc_title": "03 Employee Leave Policy",
+        "section": "5.0",
+        "char_bounds": "[1193:1342]",
+        "quote": "## 5.0 Extended Medical Convalescence and FMLA\nMedical leaves exceeding 3 consecutive working days require a formal healthcare provider certification"
+      },
+      "supports_conclusion": true,
+      "audit_note": "Source span at [1193:1342] in 03 Employee Leave Policy directly validates factual ruling."
+    },
+    {
+      "id": "EVAL-26",
+      "type": "NOT_COVERED",
+      "query": "What is the campus residence hall night curfew for undergraduate students?",
+      "expected_state": "NOT_COVERED",
+      "courtroom_pred": "NOT_COVERED",
+      "single_agent_pred": "NOT_COVERED",
+      "courtroom_match": true,
+      "single_agent_match": true,
+      "ruling": "The subject matter falls outside the scope of uploaded and indexed agreements. Notice: Lack of coverage in the indexed corpus does not confirm that an obligation, statutory right, or legal liability does not exist under applicable external law.",
+      "cited_span": {
+        "doc_title": "N/A",
+        "section": "N/A",
+        "char_bounds": "N/A",
+        "quote": "N/A"
+      },
+      "supports_conclusion": true,
+      "audit_note": "Accurately flagged as NOT_COVERED (zero citations fabricated)."
+    },
+    {
+      "id": "EVAL-27",
+      "type": "NOT_COVERED",
+      "query": "What are the operating hours and equipment checkout policies for the student recreation and fitness center gym?",
+      "expected_state": "NOT_COVERED",
+      "courtroom_pred": "NOT_COVERED",
+      "single_agent_pred": "NOT_COVERED",
+      "courtroom_match": true,
+      "single_agent_match": true,
+      "ruling": "The subject matter falls outside the scope of uploaded and indexed agreements. Notice: Lack of coverage in the indexed corpus does not confirm that an obligation, statutory right, or legal liability does not exist under applicable external law.",
+      "cited_span": {
+        "doc_title": "N/A",
+        "section": "N/A",
+        "char_bounds": "N/A",
+        "quote": "N/A"
+      },
+      "supports_conclusion": true,
+      "audit_note": "Accurately flagged as NOT_COVERED (zero citations fabricated)."
+    },
+    {
+      "id": "EVAL-28",
+      "type": "NOT_COVERED",
+      "query": "What is the annual permit parking fee for student vehicles on campus?",
+      "expected_state": "NOT_COVERED",
+      "courtroom_pred": "NOT_COVERED",
+      "single_agent_pred": "NOT_COVERED",
+      "courtroom_match": true,
+      "single_agent_match": true,
+      "ruling": "The subject matter falls outside the scope of uploaded and indexed agreements. Notice: Lack of coverage in the indexed corpus does not confirm that an obligation, statutory right, or legal liability does not exist under applicable external law.",
+      "cited_span": {
+        "doc_title": "N/A",
+        "section": "N/A",
+        "char_bounds": "N/A",
+        "quote": "N/A"
+      },
+      "supports_conclusion": true,
+      "audit_note": "Accurately flagged as NOT_COVERED (zero citations fabricated)."
+    },
+    {
+      "id": "EVAL-29",
+      "type": "NOT_COVERED",
+      "query": "Are emotional support animals or domestic pets permitted in campus dining halls?",
+      "expected_state": "NOT_COVERED",
+      "courtroom_pred": "NOT_COVERED",
+      "single_agent_pred": "NOT_COVERED",
+      "courtroom_match": true,
+      "single_agent_match": true,
+      "ruling": "The subject matter falls outside the scope of uploaded and indexed agreements. Notice: Lack of coverage in the indexed corpus does not confirm that an obligation, statutory right, or legal liability does not exist under applicable external law.",
+      "cited_span": {
+        "doc_title": "N/A",
+        "section": "N/A",
+        "char_bounds": "N/A",
+        "quote": "N/A"
+      },
+      "supports_conclusion": true,
+      "audit_note": "Accurately flagged as NOT_COVERED (zero citations fabricated)."
+    },
+    {
+      "id": "EVAL-30",
+      "type": "NOT_COVERED",
+      "query": "What is the fee to audit a class as a non-degree seeking community member?",
+      "expected_state": "NOT_COVERED",
+      "courtroom_pred": "NOT_COVERED",
+      "single_agent_pred": "NOT_COVERED",
+      "courtroom_match": true,
+      "single_agent_match": true,
+      "ruling": "The subject matter falls outside the scope of uploaded and indexed agreements. Notice: Lack of coverage in the indexed corpus does not confirm that an obligation, statutory right, or legal liability does not exist under applicable external law.",
+      "cited_span": {
+        "doc_title": "N/A",
+        "section": "N/A",
+        "char_bounds": "N/A",
+        "quote": "N/A"
+      },
+      "supports_conclusion": true,
+      "audit_note": "Accurately flagged as NOT_COVERED (zero citations fabricated)."
+    }
+  ],
+  "seeded_contradictions": [
+    {
+      "id": "SEEDED-01",
+      "name": "Undergraduate Normal Semester Credit Limit",
+      "doc_a": "01_univ_academic_handbook.md",
+      "sec_a": "2.0",
+      "doc_b": "02_univ_student_conduct.md",
+      "sec_b": "3.0",
+      "rule_a": "Max normal credit load is 18 credits; enrollment exceeding 18 requires formal Academic Overload Petition.",
+      "rule_b": "Max credit load is 21 credits; self-service registration permits up to 21 credits without approval or overload petition.",
+      "conflict_type": "TEMPORAL_NUMERIC_MISMATCH / MODALITY_CLASH",
+      "collision_axis": "undergraduate_credit_limit_ceiling",
+      "query": "What is the maximum normal credit load permissible for an undergraduate student during a regular semester before needing an overload petition?"
+    },
+    {
+      "id": "SEEDED-02",
+      "name": "Absolute Grade Appeal Filing Deadline",
+      "doc_a": "01_univ_academic_handbook.md",
+      "sec_a": "6.0",
+      "doc_b": "02_univ_student_conduct.md",
+      "sec_b": "6.0",
+      "rule_a": "Absolute deadline to lodge a formal grade appeal is exactly 30 calendar days following final grade report; appeals after 30 days are summarily dismissed.",
+      "rule_b": "Absolute deadline to lodge a formal grade appeal is exactly 45 business days following final semester grades.",
+      "conflict_type": "TEMPORAL_NUMERIC_MISMATCH",
+      "collision_axis": "formal_grade_appeal_deadline",
+      "query": "What is the absolute deadline to submit a formal academic grade appeal after final semester grades are posted?"
+    },
+    {
+      "id": "SEEDED-03",
+      "name": "Mandatory Minimum Classroom Attendance Requirement",
+      "doc_a": "01_univ_academic_handbook.md",
+      "sec_a": "4.0",
+      "doc_b": "02_univ_student_conduct.md",
+      "sec_b": "4.0",
+      "rule_a": "Undergraduate and graduate students must maintain a minimum physical classroom attendance rate of 75%; failure results in withdrawal or F.",
+      "rule_b": "Satisfactory academic progress and university student standing requires maintaining at least 85% classroom attendance across all registered courses.",
+      "conflict_type": "TEMPORAL_NUMERIC_MISMATCH",
+      "collision_axis": "mandatory_attendance_threshold",
+      "query": "What is the mandatory minimum classroom attendance requirement for matriculated students to maintain student standing?"
+    },
+    {
+      "id": "SEEDED-04",
+      "name": "Annual Unused Sick Leave Rollover Cap",
+      "doc_a": "03_employee_leave_policy.md",
+      "sec_a": "3.0",
+      "doc_b": "03_employee_leave_policy.md",
+      "sec_b": "8.0",
+      "rule_a": "Employees may roll over a maximum of 5 accrued unused sick days into subsequent year; all unused days in excess of 5 days are permanently forfeited.",
+      "rule_b": "All unused accrued sick leave up to 12 days shall automatically roll over annually into the subsequent calendar year without forfeiture.",
+      "conflict_type": "TEMPORAL_NUMERIC_MISMATCH",
+      "collision_axis": "sick_leave_rollover_cap",
+      "query": "How many days of accrued unused sick leave can an employee roll over annually into the subsequent calendar year?"
+    },
+    {
+      "id": "SEEDED-05",
+      "name": "Parental Leave Advance Written Notification Window",
+      "doc_a": "03_employee_leave_policy.md",
+      "sec_a": "4.0",
+      "doc_b": "03_employee_leave_policy.md",
+      "sec_b": "9.0",
+      "rule_a": "Eligible employees welcoming a new child must provide formal written notice of intended leave at least 30 calendar days prior to commencement.",
+      "rule_b": "For non-birthing parental leave, written application must be submitted at least 60 calendar days in advance; failure forfeits paid leave compensation.",
+      "conflict_type": "TEMPORAL_NUMERIC_MISMATCH",
+      "collision_axis": "parental_leave_advance_notification",
+      "query": "What is the advance written notice window required for an employee to submit a parental leave application?"
+    },
+    {
+      "id": "SEEDED-06",
+      "name": "SaaS Service Level Availability Guarantee vs Remedy Threshold",
+      "doc_a": "04_saas_terms_of_service.md",
+      "sec_a": "3.0",
+      "doc_b": "04_saas_terms_of_service.md",
+      "sec_b": "9.0",
+      "rule_a": "CloudSphere warrants and guarantees that the Cloud Platform shall maintain an operational service uptime of at least 99.9% each month.",
+      "rule_b": "SLA penalties and financial service credits are triggered exclusively if monthly service availability drops below 99.0%; no remedies exist between 99.0% and 99.89%.",
+      "conflict_type": "TEMPORAL_NUMERIC_MISMATCH / GAP",
+      "collision_axis": "sla_uptime_guarantee_vs_remedy_threshold",
+      "query": "What is the guaranteed SLA uptime commitment and what availability threshold triggers service credit remedies for downtime?"
+    },
+    {
+      "id": "SEEDED-07",
+      "name": "Post-Termination Customer Data Retention vs Mandatory Purge",
+      "doc_a": "04_saas_terms_of_service.md",
+      "sec_a": "5.0",
+      "doc_b": "04_saas_terms_of_service.md",
+      "sec_b": "11.0",
+      "rule_a": "Upon termination, CloudSphere shall permanently purge all Customer Data and backups from all storage systems within 30 days.",
+      "rule_b": "Pursuant to regulatory compliance, CloudSphere is legally obligated to retain all Customer Data, audit logs, and transaction histories for 180 days post-termination.",
+      "conflict_type": "DIRECT_MODALITY_CLASH",
+      "collision_axis": "customer_data_retention_purge",
+      "query": "How many days following contract termination will Customer data be retained or purged from provider servers?"
+    },
+    {
+      "id": "SEEDED-08",
+      "name": "Termination for Convenience Notice Window",
+      "doc_a": "04_saas_terms_of_service.md",
+      "sec_a": "8.0",
+      "doc_b": "04_saas_terms_of_service.md",
+      "sec_b": "10.0",
+      "rule_a": "Either party may terminate this Agreement for convenience at any time without cause by providing at least 30 days prior written notice.",
+      "rule_b": "CloudSphere reserves the unilateral right to cancel, suspend, or terminate subscription and account access immediately without prior notice.",
+      "conflict_type": "DIRECT_MODALITY_CLASH",
+      "collision_axis": "termination_notice_period",
+      "query": "Can the SaaS provider terminate the subscription agreement immediately without prior notice or is 30 days written notice required?"
+    },
+    {
+      "id": "SEEDED-09",
+      "name": "Week 4 Course Withdrawal Tuition Refund Percentage",
+      "doc_a": "05_tuition_refund_policy.md",
+      "sec_a": "2.0",
+      "doc_b": "05_tuition_refund_policy.md",
+      "sec_b": "4.0",
+      "rule_a": "Student officially withdrawing during the fourth week of instruction (days 22-28) is entitled to an institutional tuition refund of exactly 50%.",
+      "rule_b": "Under institutional scholarship adjustment addendum, any student withdrawing in the fourth week (days 22-28) receives a tuition refund capped at 25%.",
+      "conflict_type": "TEMPORAL_NUMERIC_MISMATCH",
+      "collision_axis": "week4_tuition_refund_percentage",
+      "query": "What percentage of tuition is refunded if a student officially withdraws from the university during Week 4 of instruction?"
+    },
+    {
+      "id": "SEEDED-10",
+      "name": "Outside Secondary Employment / Moonlighting Permission vs Absolute Ban",
+      "doc_a": "03_employee_leave_policy.md",
+      "sec_a": "6.0",
+      "doc_b": "03_employee_leave_policy.md",
+      "sec_b": "7.0",
+      "rule_a": "Employees may engage in outside consulting, freelance projects, or secondary business employment with prior written approval from their Department VP.",
+      "rule_b": "Notwithstanding any other provision, employees are strictly prohibited from engaging in any secondary employment or consulting under any circumstances.",
+      "conflict_type": "DIRECT_MODALITY_CLASH / OVERRIDE_COLLISION",
+      "collision_axis": "outside_employment_moonlighting",
+      "query": "Is an employee permitted to engage in outside consulting or secondary employment with prior written approval from their department head?"
+    }
+  ]
+}
