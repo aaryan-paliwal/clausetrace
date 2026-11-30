@@ -31,6 +31,9 @@ htmlcov/
 .tox/
 .nox/
 
+# Agent Tooling & Knowledge Caches
+graphify-out/
+
 # Database & Persistent storage
 *.db
 *.sqlite3
@@ -41,8 +44,8 @@ data/*.sqlite3
 
 # Environment & Credentials
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
 *.pem
 *.key
 
@@ -59,3 +62,15 @@ Thumbs.db
 .vscode/
 *.swp
 *.swo
+
+# Added for clean repository hygiene
+!.env.sample
+!.env.template
+*.p12
+*.pfx
+desktop.ini
+!.vscode/extensions.json
+.vs/
+*.log
+*.tmp
+*.bak
