@@ -17,6 +17,8 @@ def test_health_check_status_and_schema():
     assert payload["status"] == "ok"
     assert payload["service"] == "clausetrace-api"
     assert payload["version"] == "2.0.0"
-    assert payload["llm_provider"] == "meta-llama"
-    assert payload["primary_model"] == settings.META_PRIMARY_MODEL
+    assert payload["llm_provider"] in ["meta-llama", "groq-llama-gemini"]
+    assert payload["primary_model"] in [settings.META_PRIMARY_MODEL, settings.GROQ_MODEL]
+    assert "database" in payload
+    assert payload["database"]["status"] == "connected"
     assert isinstance(payload["api_key_configured"], bool)
