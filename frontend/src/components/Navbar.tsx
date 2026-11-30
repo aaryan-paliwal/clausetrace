@@ -8,10 +8,13 @@ import {
   Loader2, 
   Check, 
   Layers, 
-  LayoutDashboard,
-  Compass
+  Compass,
+  Scale,
+  Mic
 } from 'lucide-react';
 import { Workspace } from '../api/client';
+
+export type ViewMode = 'statutory' | 'voice' | 'workspace' | 'entry';
 
 interface NavbarProps {
   workspaces: Workspace[];
@@ -19,8 +22,8 @@ interface NavbarProps {
   onSelectWorkspace: (id: string) => void;
   onOpenBenchmark: () => void;
   onUploadDocument: (file: File) => Promise<any>;
-  currentView: 'entry' | 'workspace';
-  onToggleView: (view: 'entry' | 'workspace') => void;
+  currentView: ViewMode;
+  onToggleView: (view: ViewMode) => void;
   metrics?: {
     active_conflicts: number;
     critical_count: number;
@@ -90,15 +93,27 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div className="hidden sm:flex items-center bg-slate-900/90 border border-slate-800 p-0.5 rounded-xl text-xs font-semibold">
           <button
             type="button"
-            onClick={() => onToggleView('entry')}
+            onClick={() => onToggleView('statutory')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all ${
-              currentView === 'entry'
-                ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
+              currentView === 'statutory'
+                ? 'bg-amber-600 text-white shadow-md shadow-amber-600/30'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
-            <Compass className="w-3.5 h-3.5" />
-            <span>Product Entry</span>
+            <Scale className="w-3.5 h-3.5" />
+            <span>Statutory Audit</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onToggleView('voice')}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all ${
+              currentView === 'voice'
+                ? 'bg-amber-600 text-white shadow-md shadow-amber-600/30'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <Mic className="w-3.5 h-3.5" />
+            <span>Voice Advocate</span>
           </button>
           <button
             type="button"
@@ -110,7 +125,19 @@ export const Navbar: React.FC<NavbarProps> = ({
             }`}
           >
             <Layers className="w-3.5 h-3.5" />
-            <span>3-Pane Workspace</span>
+            <span>3-Pane IDE</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onToggleView('entry')}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all ${
+              currentView === 'entry'
+                ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <Compass className="w-3.5 h-3.5" />
+            <span>Persona Entry</span>
           </button>
         </div>
 

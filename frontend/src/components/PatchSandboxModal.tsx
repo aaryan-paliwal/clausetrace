@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { X, Sparkles, CheckCircle2, ShieldAlert, ArrowRight, Check, AlertCircle } from 'lucide-react';
-import { RuleConflict, CounterfactualPatchResult } from '../api/client';
+import { X, Sparkles, CheckCircle2, ShieldAlert, ArrowRight, Check, AlertCircle, Download } from 'lucide-react';
+import { RuleConflict, CounterfactualPatchResult, api } from '../api/client';
 
 interface PatchSandboxModalProps {
   isOpen: boolean;
@@ -21,8 +21,21 @@ export const PatchSandboxModal: React.FC<PatchSandboxModalProps> = ({
 }) => {
   const [isApplying, setIsApplying] = useState(false);
   const [appliedSuccess, setAppliedSuccess] = useState(false);
+  const [isDownloadingDocx, setIsDownloadingDocx] = useState(false);
 
   if (!isOpen || !conflict) return null;
+
+  const handleDownloadDocx = async () => {
+    if (!patchResult) return;
+    setIsDownloadingDocx(true);
+    try {
+      await api.downloadPatchDocx(conflict.workspace_id, patchResult);
+    } catch (e) {
+      console.error('Failed to download patch DOCX:', e);
+    } finally {
+      setIsDownloadingDocx(false);
+    }
+  };
 
   const handleApply = async () => {
     setIsApplying(true);
@@ -162,12 +175,25 @@ export const PatchSandboxModal: React.FC<PatchSandboxModalProps> = ({
 
         {/* Footer Actions */}
         <div className="p-4 border-t border-slate-800 bg-slate-950/60 flex items-center justify-between">
-          <button
-            onClick={onClose}
-            className="px-4 py-2 text-xs font-semibold text-slate-400 hover:text-slate-200 rounded-lg hover:bg-slate-800 transition-all"
-          >
-            Cancel
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={onClose}
+              className="px-4 py-2 text-xs font-semibold text-slate-400 hover:text-slate-200 rounded-lg hover:bg-slate-800 transition-all cursor-pointer"
+            >
+              Cancel
+            </button>
+            {patchResult && (
+              <button
+                onClick={handleDownloadDocx}
+                disabled={isDownloadingDocx}
+                className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-300 hover:text-white rounded-lg bg-slate-800/90 hover:bg-slate-700 transition-all border border-slate-700/80 cursor-pointer disabled:opacity-50"
+                title="Download Word (.docx) with native OpenXML track changes"
+              >
+                <Download className="w-3.5 h-3.5 text-emerald-400" />
+                <span>{isDownloadingDocx ? 'Generating .docx...' : 'Track-Changes .docx'}</span>
+              </button>
+            )}
+          </div>
 
           <button
             onClick={handleApply}
