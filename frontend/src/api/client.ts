@@ -1,3 +1,36 @@
+export interface ActionEscalation {
+  step_title: string;
+  portal_name: string;
+  portal_url?: string;
+  document_title: string;
+  document_body: string;
+}
+
+export interface FindingItem {
+  category: 'RED' | 'YELLOW' | 'GREEN' | string;
+  clause_ref: string;
+  clause_title: string;
+  extracted_text: string;
+  plain_meaning: string;
+  legal_basis: string;
+  constitution_article?: string;
+  precedent?: string;
+  verdict: string;
+  advice: string;
+  remedial_draft?: string;
+  escalation?: ActionEscalation;
+}
+
+export interface AuditReport {
+  document_name: string;
+  overall_health: string;
+  health_score: number;
+  summary_verdict: string;
+  findings: FindingItem[];
+  hr_email_subject: string;
+  hr_email_body: string;
+}
+
 export interface Workspace {
   id: string;
   name: string;
@@ -183,7 +216,8 @@ export interface DocumentUploadResponse {
   };
 }
 
-const API_BASE = '/api/v1';
+const BASE_ORIGIN = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/api\/v1\/?$/, '').replace(/\/+$/, '');
+const API_BASE = BASE_ORIGIN ? `${BASE_ORIGIN}/api/v1` : '/api/v1';
 
 export const api = {
   async getHealth() {
@@ -314,5 +348,89 @@ export const api = {
       body: JSON.stringify({ max_cases: maxCases }),
     });
     return res.json();
+  },
+
+  async auditDocument(file: File): Promise<AuditReport> {
+    const formData = new FormData();
+    formData.append('file', file);
+    const res = await fetch(`${API_BASE}/audit/document`, {
+      method: 'POST',
+      body: formData,
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ detail: 'Failed to audit document' }));
+      throw new Error(err.detail || 'Audit failed');
+    }
+    return res.json();
+  },
+
+  async auditText(documentName: string, content: string): Promise<AuditReport> {
+    const res = await fetch(`${API_BASE}/audit/text`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ document_name: documentName, content }),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ detail: 'Failed to audit text content' }));
+      throw new Error(err.detail || 'Audit failed');
+    }
+    return res.json();
+  },
+
+  async downloadAuditDocx(report: AuditReport): Promise<void> {
+    const res = await fetch(`${API_BASE}/audit/export-docx`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(report),
+    });
+    if (!res.ok) {
+      throw new Error('Failed to generate Word redline export');
+    }
+    const blob = await res.blob();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    const safeName = (report.document_name || 'Agreement').replace(/\.[^/.]+$/, '');
+    a.download = `${safeName}_ClauseTrace_Redline.docx`;
+    document.body.appendChild(a);
+    a.click();
+    window.URL.revokeObjectURL(url);
+    document.body.removeChild(a);
+  },
+
+  async downloadPatchDocx(workspaceId: string, patch: CounterfactualPatchResult): Promise<void> {
+    const res = await fetch(`${API_BASE}/workspaces/${workspaceId}/patches/export-docx`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(patch),
+    });
+    if (!res.ok) {
+      throw new Error('Failed to export patch DOCX');
+    }
+    const blob = await res.blob();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `ClauseTrace_Patch_${patch.target_clause_id}.docx`;
+    document.body.appendChild(a);
+    a.click();
+    window.URL.revokeObjectURL(url);
+    document.body.removeChild(a);
+  },
+
+  async downloadPatchDocxById(workspaceId: string, patchId: string): Promise<void> {
+    const res = await fetch(`${API_BASE}/workspaces/${workspaceId}/patches/${patchId}/export-docx`);
+    if (!res.ok) {
+      throw new Error('Failed to download patch DOCX');
+    }
+    const blob = await res.blob();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `ClauseTrace_Patch_${patchId.slice(0, 8)}.docx`;
+    document.body.appendChild(a);
+    a.click();
+    window.URL.revokeObjectURL(url);
+    document.body.removeChild(a);
   },
 };

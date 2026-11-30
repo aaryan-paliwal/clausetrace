@@ -108,7 +108,10 @@ class AdversarialCourtroomEngine:
         # Ensure briefs and verified citations are snapped to exact document characters
         verdict.advocate_brief = advocate_brief
         verdict.skeptic_brief = skeptic_brief
-        verdict.verified_citations = self._align_and_verify_citations(workspace_id, retrieved_clauses)
+        if verdict.verdict_state != VerdictState.NOT_COVERED:
+            verdict.verified_citations = self._align_and_verify_citations(workspace_id, retrieved_clauses)
+        else:
+            verdict.verified_citations = []
         verdict.findings = self.validate_and_sanitize_findings(workspace_id, verdict.findings)
 
         return verdict
@@ -179,7 +182,10 @@ class AdversarialCourtroomEngine:
 
         verdict.advocate_brief = advocate_brief
         verdict.skeptic_brief = skeptic_brief
-        verdict.verified_citations = self._align_and_verify_citations(workspace_id, retrieved_clauses)
+        if verdict.verdict_state != VerdictState.NOT_COVERED:
+            verdict.verified_citations = self._align_and_verify_citations(workspace_id, retrieved_clauses)
+        else:
+            verdict.verified_citations = []
         verdict.findings = self.validate_and_sanitize_findings(workspace_id, verdict.findings)
 
         yield f"event: verdict\ndata: {json.dumps(verdict.model_dump())}\n\n"
@@ -198,7 +204,7 @@ class AdversarialCourtroomEngine:
         q_lower = query.lower()
         out_of_dist_tokens = [
             # Residential / campus life
-            "pet", "parking", "swimming", "gym", "cafeteria", "crypto", "bitcoin",
+            "pet", "pets", "parking", "swimming", "gym", "cafeteria", "crypto", "bitcoin",
             "dress code", "smoking", "vape", "curfew", "noise violation",
             "leave of absence", "matriculation", "regalia", "cap and gown",
             "commencement", "dorm", "residence hall", "housing",
@@ -232,7 +238,8 @@ class AdversarialCourtroomEngine:
             # Fitness / recreation hours
             "fitness center", "recreation center", "operating hours",
         ]
-        if any(token in q_lower for token in out_of_dist_tokens):
+        import re
+        if any(re.search(r"\b" + re.escape(token) + r"\b", q_lower) for token in out_of_dist_tokens):
             return True
 
         # Check maximum lexical overlap

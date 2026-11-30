@@ -1,6 +1,6 @@
 """Courtroom, Counterfactual Patching, and Benchmark API Router."""
 from typing import Any, Dict, Optional
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Response
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
@@ -9,6 +9,8 @@ from app.db.repository import Repository
 from app.engines.benchmark_runner import BenchmarkRunner
 from app.engines.counterfactual import CounterfactualPatchEngine
 from app.engines.courtroom import AdversarialCourtroomEngine
+from app.engines.docx_exporter import DocxRedlineExporter
+from app.llm.schemas import CounterfactualPatchResult
 
 router = APIRouter(prefix="/api/v1", tags=["courtroom"])
 
@@ -91,6 +93,54 @@ async def apply_patch(workspace_id: str, patch_id: str) -> Dict[str, Any]:
         return result
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
+
+
+@router.get("/workspaces/{workspace_id}/patches/{patch_id}/export-docx")
+async def download_patch_docx_by_id(workspace_id: str, patch_id: str) -> Response:
+    """Download native track-changes .docx for a saved patch by its ID."""
+    init_db()
+    with get_db_context() as conn:
+        repo = Repository(conn)
+        patch = repo.get_patch(patch_id)
+        if not patch:
+            raise HTTPException(status_code=404, detail="Patch not found")
+        ws = repo.get_workspace(workspace_id)
+        doc_title = ws["name"] if ws else f"{workspace_id} Patch"
+
+    try:
+        exporter = DocxRedlineExporter()
+        buffer = exporter.create_patch_docx(patch, document_title=doc_title)
+        filename = f"ClauseTrace_Patch_{patch_id[:8]}.docx"
+        return Response(
+            content=buffer.getvalue(),
+            media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            headers={
+                "Content-Disposition": f'attachment; filename="{filename}"',
+                "Access-Control-Expose-Headers": "Content-Disposition",
+            },
+        )
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to export patch DOCX: {str(e)}")
+
+
+@router.post("/workspaces/{workspace_id}/patches/export-docx")
+async def export_patch_docx(workspace_id: str, patch: CounterfactualPatchResult) -> Response:
+    """Generate and stream native track-changes .docx for a counterfactual redline patch."""
+    try:
+        exporter = DocxRedlineExporter()
+        buffer = exporter.create_patch_docx(patch.model_dump(), document_title=f"{workspace_id} Patch")
+        filename = f"ClauseTrace_Patch_{patch.target_clause_id}.docx"
+        return Response(
+            content=buffer.getvalue(),
+            media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            headers={
+                "Content-Disposition": f'attachment; filename="{filename}"',
+                "Access-Control-Expose-Headers": "Content-Disposition",
+            },
+        )
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to export patch DOCX: {str(e)}")
+
 
 
 @router.get("/benchmark/summary")

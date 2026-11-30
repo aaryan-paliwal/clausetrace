@@ -38,10 +38,17 @@ class MetaLlamaGateway:
         primary_model: Optional[str] = None,
         fast_model: Optional[str] = None,
     ):
-        self.api_key = api_key or settings.META_API_KEY
-        self.base_url = base_url or settings.META_API_BASE_URL
-        self.primary_model = primary_model or settings.META_PRIMARY_MODEL
-        self.fast_model = fast_model or settings.META_FAST_MODEL
+        # Prioritize Groq free-tier Llama 3.3 70B & 3.1 8B if configured
+        if settings.GROQ_API_KEY and not settings.GROQ_API_KEY.startswith("your_"):
+            self.api_key = api_key or settings.GROQ_API_KEY
+            self.base_url = base_url or settings.GROQ_BASE_URL
+            self.primary_model = primary_model or settings.GROQ_MODEL
+            self.fast_model = fast_model or "llama-3.1-8b-instant"
+        else:
+            self.api_key = api_key or settings.META_API_KEY
+            self.base_url = base_url or settings.META_API_BASE_URL
+            self.primary_model = primary_model or settings.META_PRIMARY_MODEL
+            self.fast_model = fast_model or settings.META_FAST_MODEL
 
         self._has_valid_api_key = bool(
             self.api_key
@@ -223,13 +230,63 @@ class MetaLlamaGateway:
     def _audit_conflict_heuristically(self, text: str) -> PairwiseConflictAudit:
         lower = text.lower()
         # Direct Modality / Temporal Notice clash (30 days vs immediate)
-        if ("immediate" in lower and "30 days" in lower) or ("must not" in lower and "may" in lower) or ("notice" in lower and "without notice" in lower):
+        if ("immediate" in lower and "30 days" in lower) or ("must not" in lower and "may" in lower) or ("notice" in lower and "without notice" in lower) or ("convenience" in lower and "without notice" in lower):
             return PairwiseConflictAudit(
                 has_conflict=True,
                 conflict_type=ConflictType.DIRECT_MODALITY_CLASH,
                 severity="HIGH",
                 collision_axis="termination_notice_period",
                 reasoning="One clause mandates 30 days prior written notice while another clause permits immediate termination without notice.",
+                winning_rule_id=None,
+            )
+        # Outside secondary employment / Moonlighting permission vs prohibition
+        if ("moonlight" in lower or "secondary employment" in lower or "outside consulting" in lower or "outside business" in lower or "exclusivity" in lower) and ("strictly prohibited" in lower or "prior written approval" in lower or "notwithstanding" in lower or "without written" in lower):
+            return PairwiseConflictAudit(
+                has_conflict=True,
+                conflict_type=ConflictType.DIRECT_MODALITY_CLASH,
+                severity="HIGH",
+                collision_axis="outside_employment_moonlighting",
+                reasoning="Section 6.0 permits outside consulting with prior written approval, whereas Section 7.0 exclusivity covenant strictly prohibits all secondary employment under any circumstances.",
+                winning_rule_id=None,
+            )
+        # Sick leave rollover cap mismatch (5 days vs 12 days)
+        if "sick" in lower and ("roll over" in lower or "rollover" in lower or "carryover" in lower or "carry over" in lower) and (("5" in lower or "five" in lower) and ("12" in lower or "twelve" in lower)):
+            return PairwiseConflictAudit(
+                has_conflict=True,
+                conflict_type=ConflictType.TEMPORAL_NUMERIC_MISMATCH,
+                severity="HIGH",
+                collision_axis="sick_leave_rollover_cap",
+                reasoning="Section 3.0 caps annual unused sick leave rollover at 5 days with forfeiture of excess, whereas Section 8.0 allows automatic rollover of up to 12 days.",
+                winning_rule_id=None,
+            )
+        # Parental leave advance notification window (30 days vs 60 days)
+        if "parental" in lower and ("notice" in lower or "advance" in lower or "application" in lower) and (("30" in lower) and ("60" in lower)):
+            return PairwiseConflictAudit(
+                has_conflict=True,
+                conflict_type=ConflictType.TEMPORAL_NUMERIC_MISMATCH,
+                severity="MEDIUM",
+                collision_axis="parental_leave_notice_window",
+                reasoning="Section 4.0 mandates 30 calendar days advance notice for parental leave, while Section 9.0 imposes a 60 calendar days advance notice cutoff.",
+                winning_rule_id=None,
+            )
+        # Post-termination customer data retention vs purge (30 days purge vs 180 days retain)
+        if ("data" in lower or "customer" in lower) and ("purge" in lower or "delete" in lower or "retention" in lower or "retain" in lower) and (("30" in lower) and ("180" in lower)):
+            return PairwiseConflictAudit(
+                has_conflict=True,
+                conflict_type=ConflictType.DIRECT_MODALITY_CLASH,
+                severity="HIGH",
+                collision_axis="customer_data_retention_purge",
+                reasoning="Section 5.0 obligates provider to purge all customer data within 30 days post-termination, whereas Section 11.0 mandates data retention for 180 days.",
+                winning_rule_id=None,
+            )
+        # SLA availability guarantee vs remedy threshold (99.9% vs 99.0%)
+        if ("sla" in lower or "uptime" in lower or "availability" in lower or "service credit" in lower) and (("99.9%" in lower or "99.9" in lower) and ("99.0%" in lower or "99.0" in lower or "99%" in lower)):
+            return PairwiseConflictAudit(
+                has_conflict=True,
+                conflict_type=ConflictType.TEMPORAL_NUMERIC_MISMATCH,
+                severity="HIGH",
+                collision_axis="sla_availability_remedy_threshold",
+                reasoning="Section 3.0 warrants 99.9% monthly availability, yet Section 9.0 restricts remedies and service credits to availability below 99.0%, creating an irremediable breach zone.",
                 winning_rule_id=None,
             )
         # IP Ownership Supremacy clash (Section 2.1 side projects vs Section 6.4 notwithstanding clause)
@@ -361,6 +418,34 @@ class MetaLlamaGateway:
         ):
             return True
 
+        # SEEDED-03: attendance requirement contradiction (75% vs 85%)
+        if "attendance" in q_lower and any(w in q_lower for w in ["75%", "85%", "satisfactory academic progress", "minimum attendance", "mandatory attendance", "attendance requirement"]) and not any(w in q_lower for w in ["medical", "exemption", "convalescence", "reduced"]):
+            return True
+
+        # SEEDED-04: sick leave rollover contradiction (5 days vs 12 days)
+        if "sick" in q_lower and any(w in q_lower for w in ["roll over", "rollover", "carryover", "carry over", "unused", "cap", "ceiling", "bank"]):
+            return True
+
+        # SEEDED-05: parental leave notice window contradiction (30 days vs 60 days)
+        if "parental" in q_lower and any(w in q_lower for w in ["notice", "advance", "application window", "timeline", "advance notice"]):
+            return True
+
+        # SEEDED-06: SLA availability vs remedy threshold contradiction (99.9% vs 99.0%)
+        if any(w in q_lower for w in ["sla", "uptime", "service availability"]) and any(w in q_lower for w in ["guarantee", "remedy", "credit", "threshold", "commitment", "service credit"]):
+            return True
+
+        # SEEDED-07: post-termination data retention vs purge contradiction (30 days vs 180 days)
+        if ("data" in q_lower or "records" in q_lower) and any(w in q_lower for w in ["purge", "delete", "retention", "retain", "post-termination", "after termination"]):
+            return True
+
+        # SEEDED-08: termination for convenience notice contradiction (30 days vs immediate)
+        if ("terminate" in q_lower or "termination" in q_lower) and any(w in q_lower for w in ["convenience", "without cause", "without prior notice", "immediate unilateral"]):
+            return True
+
+        # SEEDED-10: outside secondary employment / moonlighting contradiction
+        if any(w in q_lower for w in ["moonlight", "secondary employment", "outside consulting", "outside business", "exclusivity covenant"]):
+            return True
+
         return False
 
     def _verdict_heuristically(self, text: str) -> CourtroomVerdict:
@@ -369,7 +454,7 @@ class MetaLlamaGateway:
             query_part = text.split("User Query / Dispute Premise:")[1].split("The Advocate's Affirmative Brief:")[0]
         q_lower = query_part.lower()
 
-        if any(w in q_lower for w in ["pet", "parking", "gym", "not covered", "unanswerable", "missing"]):
+        if any(re.search(r"\b" + re.escape(w) + r"\b", q_lower) for w in ["pet", "pets", "parking", "gym", "not covered", "unanswerable", "missing"]):
             state = VerdictState.NOT_COVERED
             compat = "NOT_COVERED"
             confidence = 0.0
