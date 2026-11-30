@@ -73,8 +73,8 @@ export const Navbar: React.FC<NavbarProps> = ({
           className="flex items-center space-x-3 cursor-pointer group"
           title="Return to Product Entry Dashboard"
         >
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-sky-400 flex items-center justify-center shadow-lg shadow-indigo-500/20 group-hover:scale-105 transition-transform">
-            <ShieldCheck className="w-5 h-5 text-white" />
+          <div className="w-9 h-9 rounded-xl overflow-hidden border border-cyan-500/30 shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition-transform bg-[#0B0F17] flex items-center justify-center">
+            <img src="/logo.png" alt="ClauseTrace Logo" className="w-full h-full object-cover" />
           </div>
           <div>
             <h1 className="text-lg font-bold tracking-tight text-white flex items-center gap-2">

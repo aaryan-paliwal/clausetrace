@@ -78,8 +78,8 @@ export const StatutoryScannerView: React.FC<StatutoryScannerViewProps> = ({
       {/* Top Header */}
       <header className="w-full max-w-4xl mx-auto px-6 py-8 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-espresso text-cream flex items-center justify-center font-serif text-lg font-bold shadow-sm">
-            §
+          <div className="w-8 h-8 rounded-lg overflow-hidden border border-stone-800 shadow-sm bg-[#0B0F17] flex items-center justify-center">
+            <img src="/logo.png" alt="ClauseTrace Logo" className="w-full h-full object-cover" />
           </div>
           <div className="flex items-baseline">
             <span className="text-xl font-bold tracking-tight text-espresso font-sans">ClauseTrace</span>

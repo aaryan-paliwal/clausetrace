@@ -122,8 +122,8 @@ export const VoiceAdvocateStudio: React.FC<VoiceAdvocateStudioProps> = ({
       {/* Top Header */}
       <div className="flex items-center justify-between pb-5 border-b border-parchment/80 mb-6">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-xl bg-espresso text-cream flex items-center justify-center font-serif text-lg font-bold shadow-sm">
-            §
+          <div className="w-8 h-8 rounded-xl overflow-hidden border border-stone-800 shadow-sm bg-[#0B0F17] flex items-center justify-center">
+            <img src="/logo.png" alt="ClauseTrace Logo" className="w-full h-full object-cover" />
           </div>
           <div>
             <h1 className="font-serif text-2xl sm:text-3xl font-semibold text-espresso">
