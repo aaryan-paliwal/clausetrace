@@ -1,0 +1,32 @@
+# Render.com Infrastructure-as-Code Deployment Blueprint
+# ClauseTrace — Neuro-Symbolic Legal Intelligence & Verification Engine
+
+services:
+  - type: web
+    name: clausetrace-api
+    runtime: python
+    region: oregon # or frankfurt, singapore
+    plan: free
+    branch: main
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.10.12
+      - key: GROQ_API_KEY
+        sync: false # Set in Render Dashboard: gsk_...
+      - key: GROQ_BASE_URL
+        value: https://api.groq.com/openai/v1
+      - key: GROQ_MODEL
+        value: llama-3.3-70b-versatile
+      - key: GEMINI_API_KEY
+        sync: false # Set in Render Dashboard: AQ...
+      - key: DATABASE_URL
+        sync: false # Set in Render Dashboard: postgresql://...neon.tech/neondb?sslmode=require
+      - key: CORS_ORIGINS
+        value: "https://clausetrace.vercel.app,https://*.vercel.app,http://localhost:5173,http://127.0.0.1:5173"
+      - key: AUDITOR_API_KEY
+        generateValue: true
