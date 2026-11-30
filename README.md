@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="frontend/public/logo.png" alt="ClauseTrace Logo" width="130" style="border-radius: 20px; box-shadow: 0 8px 30px rgba(6, 182, 212, 0.25);" />
+
 # ClauseTrace
 
 **Neuro-Symbolic Legal Intelligence & Statutory Verification Engine**
