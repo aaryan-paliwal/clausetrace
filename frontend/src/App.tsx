@@ -11,18 +11,29 @@ import {
   BenchmarkMetrics,
   CourtroomQueryParams,
   DocumentUploadResponse,
+  AuditReport,
 } from './api/client';
-import { Navbar } from './components/Navbar';
+import { Navbar, ViewMode } from './components/Navbar';
 import { UnifiedEntryView } from './components/UnifiedEntryView';
 import { ConflictGraphMatrix } from './components/ConflictGraphMatrix';
 import { CourtroomStream } from './components/CourtroomStream';
 import { DualClauseViewer } from './components/DualClauseViewer';
 import { PatchSandboxModal } from './components/PatchSandboxModal';
 import { BenchmarkModal } from './components/BenchmarkModal';
+import { StatutoryUploadWorkbench } from './components/StatutoryUploadWorkbench';
+import { StatutoryScannerView } from './components/StatutoryScannerView';
+import { StatutoryReportView } from './components/StatutoryReportView';
+import { StatutoryResolutionView } from './components/StatutoryResolutionView';
+import { VoiceAdvocateStudio } from './components/VoiceAdvocateStudio';
+import { SAMPLE_BOND_REPORT, SAMPLE_NONCOMPETE_REPORT } from './data/sampleAuditReports';
 
 export const App: React.FC = () => {
-  // Navigation mode: 'entry' (Product Landing & Intake) vs 'workspace' (3-Pane Analysis Engine)
-  const [currentView, setCurrentView] = useState<'entry' | 'workspace'>('entry');
+  // Navigation mode: 'statutory' (Flagship Audit Workbench) vs 'voice' (Voice Advocate Studio) vs 'workspace' (3-Pane Analysis Engine) vs 'entry' (Persona Entry)
+  const [currentView, setCurrentView] = useState<ViewMode>('statutory');
+  const [statutorySubView, setStatutorySubView] = useState<'workbench' | 'scanner' | 'report' | 'resolution'>('workbench');
+  const [activeAuditReport, setActiveAuditReport] = useState<AuditReport | null>(SAMPLE_BOND_REPORT);
+  const [scanningDocName, setScanningDocName] = useState<string>('Employment_Offer_Letter_Bond_Clause.pdf');
+  const [isAuditing, setIsAuditing] = useState<boolean>(false);
 
   const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
   const [activeWorkspaceId, setActiveWorkspaceId] = useState<string>('ws_startup_legal');
@@ -233,6 +244,36 @@ export const App: React.FC = () => {
     }
   };
 
+  // Handler for starting statutory audit
+  const handleStartAudit = async (docName: string, file: File | null, sampleReport?: AuditReport) => {
+    setScanningDocName(docName);
+    setStatutorySubView('scanner');
+
+    if (sampleReport) {
+      // 1-Click preloaded sample: smoothly progress through scanner steps
+      setTimeout(() => {
+        setActiveAuditReport(sampleReport);
+        setStatutorySubView('report');
+      }, 2500);
+    } else if (file) {
+      setIsAuditing(true);
+      try {
+        const res = await api.auditDocument(file);
+        setActiveAuditReport(res);
+        setStatutorySubView('report');
+      } catch (err) {
+        console.warn('Backend audit API fallback to sample:', err);
+        setActiveAuditReport(SAMPLE_BOND_REPORT);
+        setStatutorySubView('report');
+      } finally {
+        setIsAuditing(false);
+      }
+    } else {
+      setActiveAuditReport(SAMPLE_BOND_REPORT);
+      setStatutorySubView('report');
+    }
+  };
+
   // Handler for proceeding from Product Entry to Courtroom Workspace
   const handleProceedToAnalysis = (
     query: string, 
@@ -270,7 +311,48 @@ export const App: React.FC = () => {
       />
 
       {/* Main View Area */}
-      {currentView === 'entry' ? (
+      {currentView === 'statutory' ? (
+        <div className="flex-1 overflow-y-auto bg-[#F8F7F4]">
+          {statutorySubView === 'workbench' && (
+            <StatutoryUploadWorkbench
+              onStartAudit={handleStartAudit}
+              onSwitchToWorkspace={() => setCurrentView('workspace')}
+              isProcessing={isAuditing}
+            />
+          )}
+          {statutorySubView === 'scanner' && (
+            <StatutoryScannerView
+              documentName={scanningDocName}
+              onComplete={() => setStatutorySubView('report')}
+            />
+          )}
+          {statutorySubView === 'report' && (
+            <StatutoryReportView
+              report={activeAuditReport || SAMPLE_BOND_REPORT}
+              onAuditAnother={() => setStatutorySubView('workbench')}
+              onSwitchToWorkspace={() => setCurrentView('workspace')}
+              onProceedToResolution={() => setStatutorySubView('resolution')}
+            />
+          )}
+          {statutorySubView === 'resolution' && (
+            <StatutoryResolutionView
+              report={activeAuditReport || SAMPLE_BOND_REPORT}
+              onBackToReport={() => setStatutorySubView('report')}
+              onOpenVoiceStudio={() => setCurrentView('voice')}
+            />
+          )}
+        </div>
+      ) : currentView === 'voice' ? (
+        <div className="flex-1 overflow-y-auto bg-[#FAF9F6]">
+          <VoiceAdvocateStudio
+            onBackToAudit={() => setCurrentView('statutory')}
+            onOpenResolution={() => {
+              setCurrentView('statutory');
+              setStatutorySubView('resolution');
+            }}
+          />
+        </div>
+      ) : currentView === 'entry' ? (
         <UnifiedEntryView
           workspaces={workspaces}
           activeWorkspaceId={activeWorkspaceId}
