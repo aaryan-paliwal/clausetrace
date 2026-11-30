@@ -357,3 +357,65 @@ def init_db(db_path: str = None) -> None:
             """,
             authorities,
         )
+
+
+def get_active_db_type() -> str:
+    """Return 'postgresql' if DATABASE_URL is configured, else 'sqlite'."""
+    url = (settings.DATABASE_URL or "").strip()
+    return "postgresql" if url else "sqlite"
+
+
+def get_database_health() -> dict:
+    """Return health and status information for active persistence layer."""
+    db_type = get_active_db_type()
+    if db_type == "postgresql":
+        try:
+            from app.db.migrate_pg import get_pg_connection, verify_pg_connection, sanitize_db_url
+            conn = get_pg_connection(timeout=3)
+            try:
+                info = verify_pg_connection(conn)
+                return {
+                    "database_type": "postgresql",
+                    "status": "connected",
+                    "target": sanitize_db_url(settings.DATABASE_URL),
+                    "database": info["database"],
+                    "pgvector_enabled": info["pgvector_enabled"],
+                    "pgvector_version": info["pgvector_version"],
+                    "tables_count": info["table_count"],
+                }
+            finally:
+                conn.close()
+        except Exception as e:
+            from app.db.migrate_pg import sanitize_db_url
+            return {
+                "database_type": "postgresql",
+                "status": "error",
+                "target": sanitize_db_url(settings.DATABASE_URL),
+                "error": str(e),
+                "fallback": "sqlite",
+            }
+
+    # SQLite status
+    try:
+        with get_db_context() as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT count(*) FROM sqlite_master WHERE type='table';")
+            table_count = cursor.fetchone()[0]
+            cursor.execute("PRAGMA journal_mode;")
+            journal_mode = cursor.fetchone()[0]
+            return {
+                "database_type": "sqlite",
+                "status": "connected",
+                "path": settings.DATABASE_PATH,
+                "journal_mode": journal_mode,
+                "tables_count": table_count,
+                "pgvector_enabled": False,
+            }
+    except Exception as e:
+        return {
+            "database_type": "sqlite",
+            "status": "error",
+            "path": settings.DATABASE_PATH,
+            "error": str(e),
+        }
+

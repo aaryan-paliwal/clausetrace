@@ -121,3 +121,104 @@ CREATE INDEX IF NOT EXISTS idx_provisions_jurisdiction ON legal_provisions(juris
 CREATE INDEX IF NOT EXISTS idx_provisions_effective ON legal_provisions(effective_from, effective_to);
 CREATE INDEX IF NOT EXISTS idx_sources_jurisdiction ON legal_sources(jurisdiction_id);
 CREATE INDEX IF NOT EXISTS idx_sources_hash ON legal_sources(content_hash);
+
+-- Enable pgvector extension for native vector embedding similarity search
+CREATE EXTENSION IF NOT EXISTS vector;
+
+-- Workspace and Contract Verification Core Tables
+CREATE TABLE IF NOT EXISTS workspaces (
+    id VARCHAR(64) PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    description TEXT,
+    domain_pack VARCHAR(128),
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS documents (
+    id VARCHAR(64) PRIMARY KEY,
+    workspace_id VARCHAR(64) NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+    title VARCHAR(255) NOT NULL,
+    filename VARCHAR(255) NOT NULL,
+    content_hash VARCHAR(64),
+    doc_type VARCHAR(64) DEFAULT 'contract',
+    authority_rank INTEGER DEFAULT 1,
+    raw_text TEXT NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS clauses (
+    id VARCHAR(64) PRIMARY KEY,
+    doc_id VARCHAR(64) NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
+    workspace_id VARCHAR(64) NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+    section_number VARCHAR(64),
+    heading TEXT,
+    text TEXT NOT NULL,
+    char_start INTEGER NOT NULL,
+    char_end INTEGER NOT NULL,
+    embedding vector(384),
+    embedding_json TEXT,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS deontic_rules (
+    id VARCHAR(64) PRIMARY KEY,
+    clause_id VARCHAR(64) NOT NULL REFERENCES clauses(id) ON DELETE CASCADE,
+    doc_id VARCHAR(64) NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
+    workspace_id VARCHAR(64) NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+    subject TEXT NOT NULL,
+    modality VARCHAR(64) NOT NULL, -- OBLIGATION, PROHIBITION, PERMISSION, POWER, IMMUNITY
+    action_category VARCHAR(128) NOT NULL,
+    action_summary TEXT NOT NULL,
+    conditions_json TEXT,
+    exceptions_json TEXT,
+    is_override INTEGER DEFAULT 0,
+    temporal_scope TEXT,
+    numeric_constraint TEXT,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS rule_conflicts (
+    id VARCHAR(64) PRIMARY KEY,
+    workspace_id VARCHAR(64) NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+    clause_a_id VARCHAR(64) NOT NULL REFERENCES clauses(id) ON DELETE CASCADE,
+    clause_b_id VARCHAR(64) NOT NULL REFERENCES clauses(id) ON DELETE CASCADE,
+    conflict_type VARCHAR(64) NOT NULL,
+    severity VARCHAR(32) NOT NULL,
+    description TEXT NOT NULL,
+    is_active INTEGER DEFAULT 1,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS counterfactual_patches (
+    id VARCHAR(64) PRIMARY KEY,
+    conflict_id VARCHAR(64) NOT NULL REFERENCES rule_conflicts(id) ON DELETE CASCADE,
+    target_clause_id VARCHAR(64) NOT NULL REFERENCES clauses(id) ON DELETE CASCADE,
+    original_text TEXT NOT NULL,
+    patched_text TEXT NOT NULL,
+    diff_unified TEXT NOT NULL,
+    resolution_strategy TEXT NOT NULL,
+    verification_status VARCHAR(64) DEFAULT 'VERIFIED_ZERO_REGRESSION',
+    new_conflict_count INTEGER DEFAULT 0,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS citation_verifications (
+    id VARCHAR(64) PRIMARY KEY,
+    verdict_id VARCHAR(64) NOT NULL,
+    doc_id VARCHAR(64) NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
+    clause_id VARCHAR(64) NOT NULL REFERENCES clauses(id) ON DELETE CASCADE,
+    exact_quotation TEXT NOT NULL,
+    char_start INTEGER NOT NULL,
+    char_end INTEGER NOT NULL,
+    verification_hash VARCHAR(64) NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Indexes for performance
+CREATE INDEX IF NOT EXISTS idx_clauses_workspace ON clauses(workspace_id);
+CREATE INDEX IF NOT EXISTS idx_clauses_doc ON clauses(doc_id);
+CREATE INDEX IF NOT EXISTS idx_clauses_offsets ON clauses(doc_id, char_start, char_end);
+CREATE INDEX IF NOT EXISTS idx_rules_clause ON deontic_rules(clause_id);
+CREATE INDEX IF NOT EXISTS idx_rules_workspace ON deontic_rules(workspace_id);
+CREATE INDEX IF NOT EXISTS idx_conflicts_workspace ON rule_conflicts(workspace_id);
+
